@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="demo-data.js"></script><script src="../../demo/claude-mock.js"></script>
+<title>My important emails</title>
+<meta name="claude:search" content="A short list of the few inbox emails that matter most, each with one line on what to do and a link to open it in Gmail, grouped into Jobs and Study and travel. A Refresh button checks for new very important mail. Done reading moves an email to the Already checked emails tab, where it is kept. Clean soft blue design, like a simple to-do list or priority inbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf0f6,#0e151d);--card:light-dark(#fff,#18222d);--ink:light-dark(#10202f,#eef4fa);--soft:light-dark(#506375,#a3b4c4);--line:light-dark(#e1e8ef,#273441);--blue:light-dark(#0b57c2,#7db4ff);--first:light-dark(#0b4fb3,#164a94);--tint:light-dark(#e4eefb,#20334a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:clamp(28px,7vw,72px) 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 4px 18px}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.1;margin:0;letter-spacing:-.025em;font-weight:700}
+button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:var(--blue);background:var(--card);border:0;border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none}
+button:hover{background:light-dark(#f6f9fc,#1e2a37)}
+button[aria-disabled=true]{opacity:.6;cursor:default}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+button svg{width:18px;height:18px}
+[aria-busy=true] svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+[role=tablist]{display:flex;gap:22px;margin:0 4px 16px;border-bottom:1px solid light-dark(#cbd7e3,#273441)}
+[role=tab],[role=tab]:hover{background:none;color:var(--soft);padding:0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;flex:0 1 auto;text-align:left}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:44px 1fr auto;gap:4px 16px;align-items:center;padding:18px}
+li button{background:var(--tint)}li button:hover{background:light-dark(#d3e3f8,#2a405b)}
+i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--blue)}
+a{color:inherit;text-decoration:none;display:block}a:hover strong{text-decoration:underline;text-underline-offset:3px}
+strong{font-size:18px;font-weight:650;line-height:1.3;display:block;overflow-wrap:anywhere;text-wrap:balance}
+span{color:var(--soft);display:block;margin-top:2px;overflow-wrap:anywhere}em{font-style:normal;font-weight:600;color:var(--blue);font-size:14px;display:block}
+.first{background:var(--first);color:#fff;padding:24px 18px}
+.first strong{font-size:21px;margin:2px 0 4px}.first span,.first em{color:#dbe8fb}.first i{background:#ffffff26;color:#fff}
+.first button,.first button:hover{background:#fff;color:#0b4fb3}.first :focus-visible{outline-color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}button:focus-visible{border-radius:22px}
+h2{font-size:15px;line-height:1.3;font-weight:650;color:var(--soft);margin:22px 4px 8px}section ul:first-child+h2{margin-top:20px}section h2:first-child{margin-top:0}
+.empty{background:var(--card);border-radius:18px;margin:0;padding:28px 18px;color:var(--soft)}
+#state,#note{margin:14px 4px 0;color:var(--soft);font-size:14px}#note:empty{display:none}#note{color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:560px){li{grid-template-columns:40px 1fr;gap:12px 14px;align-items:start;padding:16px}i{width:40px;height:40px}li button{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main>
+<header><h1>Very important</h1><button id="refresh" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg><b id="rl" style="font-weight:inherit">Refresh</b></button></header>
+<div role="tablist" aria-label="Emails"><button role="tab" type="button" id="t0" aria-controls="p0" aria-selected="true">To read</button><button role="tab" type="button" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Already checked emails</button></div>
+<section role="tabpanel" id="p0" aria-labelledby="t0"><p class="empty">Loading your emails…</p></section>
+<section role="tabpanel" id="p1" aria-labelledby="t1" hidden><p class="empty">Loading your emails…</p></section>
+<p id="note" role="alert"></p><p id="state" role="status">Checking Gmail for anything new…</p>
+</main><script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=id=>'https://mail.google.com/mail/#all/'+encodeURIComponent(id);
+const I={shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 9v6M9 12h6"/>',plane:'<path d="M21 3L3 10l7 4 4 7zM10 14l5-5"/>',letter:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',account:'<circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8M15 19l2 2 4-4"/>',work:'<path d="M3 8h18v12H3zM9 8V4h6v4M3 13h18"/>',cap:'<path d="M2 9l10-5 10 5-10 5zM6 11.500V16c3 2.700 9 2.700 12 0v-4.500M22 9v6"/>',mail:'<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>',check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',back:'<path d="M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 5 5v1"/>'};
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const T=s=>Date.parse(s),now=new Date(),days=(y,m,d)=>Math.round((Date.UTC(y,m,d)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+// d is the date of the newest message each hand-written line already covers.
+// Hand-written entries: {id,g,d,tag,t,s,ic,first}. The personal ones are not published; the demo supplies examples.
+const FIXED=(window.DEMO?.fixed||[]);
+const SNAP=T(window.DEMO?.since||'2026-01-01T00:00:00Z'),BASE='in:inbox newer_than:30d -category:promotions -category:social ';
+const VIP=/@(university|office)\.example$/; // people whose replies always matter
+const Q=['{from:university.example from:office.example}','{interview vorstellungsgespräch kennenlerngespräch "job offer" vertragsangebot "pleased to offer" "schedule a call"}','subject:(re OR aw OR antwort) -from:noreply -from:no-reply -from:mailer-daemon'].map(q=>({query:BASE+q,pageSize:50,view:'THREAD_VIEW_SUMMARY'}));
+const plain=s=>new DOMParser().parseFromString(String(s??''),'text/html').body.textContent;
+const AUTO=/automat|auto-?reply|out of (the )?office|away from the office|abwesen|nicht im büro|on (vacation|holiday|annual leave|parental leave)|im urlaub|(christmas|holiday) break|(will|i.ll) be back|zurück am|careers? page|careers? site|open roles|current (vacancies|openings)|apply (directly|via|online|through)|unsolicited applications|not processed|received your (request|application|e-?mail|message)|nachricht erhalten|landed safely|ticket has been|in case of interest/;
+const NO=/unfortunately|regret to|leider|absage|not (to )?(proceed|move forward|progress)|decided not|other candidates|andere(n)? (kandidat|bewerb)|not (a|an|the) (ideal |right )?(fit|match)/;
+// Returns [label, group] for mail that is very important, or nothing.
+const kind=(m,count)=>{const s=(m.sender||'').toLowerCase(),sub=plain(m.subject||''),t=(sub+' '+plain(m.snippet||'')).toLowerCase(),bot=/no-?_?reply|do_?not_?reply|mailer-daemon/.test(s);
+if(VIP.test(s))return['New reply','study'];
+if(/jobs2web|aliexpress|newsletter|notifications?\./.test(s)||NO.test(t))return;
+if(/job offer|vertragsangebot|pleased to offer/.test(t))return['Possible job offer','work'];
+if(/(invite|invitation|einladung|schedule|book).{0,40}(interview|call|gespräch)|vorstellungsgespräch|kennenlerngespräch|your (upcoming )?interview|interview (confirmation|availability|invitation|request|with)/.test(t))return['Possible interview','work'];
+if(count>1&&/^\s*(re|aw|antwort)\s*:/i.test(sub)&&!bot&&!/support@|reamaze|marketing/.test(s)&&!AUTO.test(t))return['Personal reply','work']};
+const parse=r=>{let p=r?.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch{p=null}
+if(!p||typeof p!=='object')return null;
+return(p.threads||[]).map(t=>({...((t.messages||[]).at(-1)||{}),tid:t.id,n:t.messageCount||(t.messages||[]).length})).filter(m=>T(m.date)>SNAP&&!(m.labelIds||[]).includes('SENT')).map(m=>[m,kind(m,m.n)]).filter(x=>x[1]).map(([m,k])=>({id:m.tid,d:T(m.date),tag:k[0],g:k[1],t:plain(m.subject)||'(no subject)',s:String((m.addressDisplayNames||[]).find(a=>a.emailAddress===m.sender)?.displayName||m.sender||''),ic:'mail',live:1}))};
+
+let live=Q.map(()=>[]),done=null,col=null,seen=0;const html={};
+const lists=()=>{const by=new Map(FIXED.map(x=>[x.id,x]));
+live.flat().forEach(x=>{const o=by.get(x.id);if(!o||x.d>o.d)by.set(x.id,x)});
+const all=[...by.values()],D=done||new Map();
+const open=all.filter(x=>!(D.get(x.id)?.d>=x.d)),ids=new Set(open.map(x=>x.id));
+open.sort((a,b)=>(b.live||0)-(a.live||0)||(a.live?b.d-a.d:0));
+return{open,old:[...D.values()].filter(x=>!ids.has(x.id)).sort((a,b)=>b.at-a.at)}};
+const when=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+const li=(x,old)=>`<li${!old&&x.first?' class="first"':''}><i>${svg(I[x.ic]||I.mail)}</i><a href="${url(x.id)}" target="_blank" rel="noopener">${old?`<em>Checked ${esc(when(x.at))}</em>`:x.tag?`<em>${esc(x.tag)}</em>`:''}<strong>${esc(x.t)}</strong><span>${esc(x.s)}</span></a><button type="button" data-id="${esc(x.id)}" aria-label="${old?'Move back':'Done reading'}: ${esc(x.t)}">${svg(old?I.back:I.check)}${old?'Move back':'Done reading'}</button></li>`;
+const put=(k,h)=>{if(html[k]!==h){html[k]=h;$(k).innerHTML=h}};
+const draw=()=>{if(!seen)return;const{open,old}=lists();
+const ul=a=>a.length?`<ul>${a.map(x=>li(x)).join('')}</ul>`:'',grp=(h,a)=>a.length?`<h2>${h}</h2>${ul(a)}`:'',rest=open.filter(x=>!x.first);
+put('p0',open.length?ul(open.filter(x=>x.first))+grp('Jobs',rest.filter(x=>x.g==='work'))+grp('Study and travel',rest.filter(x=>x.g!=='work')):'<p class="empty">You have read everything important. New mail will show up here.</p>');
+put('p1',!done?'<p class="empty">Your checked emails could not be loaded. Reload the page to try again.</p>':old.length?`<ul>${old.map(x=>li(x,1)).join('')}</ul>`:'<p class="empty">Nothing here yet. Press “Done reading” on an email to move it here.</p>');
+put('t0',`To read (${open.length})`);put('t1','Already checked emails'+(done?` (${old.length})`:''))};
+
+const tab=k=>[0,1].forEach(j=>{$('t'+j).setAttribute('aria-selected',j===k);$('t'+j).tabIndex=j===k?0:-1;$('p'+j).hidden=j!==k});
+[0,1].forEach(k=>{$('t'+k).addEventListener('click',()=>tab(k));$('t'+k).addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){tab(1-k);$('t'+(1-k)).focus()}})});
+const busy=new Set();
+[0,1].forEach(k=>$('p'+k).addEventListener('click',async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;if(busy.has(id))return;
+$('note').textContent='';
+if(!col||!done){$('note').textContent='This cannot be saved right now. Reload the page and try again.';return}
+const x=(k?lists().old:lists().open).find(x=>x.id===id);if(!x)return;
+const at=[...$('p'+k).querySelectorAll('button')].indexOf(b);busy.add(id);b.setAttribute('aria-disabled','true');
+try{const ref=col.doc(id);
+if(k)await ref.delete();else await ref.set({id,d:x.d,t:x.t.slice(0,500),s:x.s.slice(0,500),tag:x.live?x.tag:'',ic:x.ic,live:x.live||0,at:Date.now()});
+if(document.activeElement===document.body||document.activeElement===b){const bs=$('p'+k).querySelectorAll('button');(bs[Math.min(at,bs.length-1)]||$('t'+k)).focus({preventScroll:true})}
+}catch{$('note').textContent='That was not saved. Please try again.'}
+busy.delete(id);document.querySelectorAll(`button[data-id="${CSS.escape(id)}"]`).forEach(b=>b.removeAttribute('aria-disabled'))}));
+
+let mcp=null,checked=Q.map(()=>0),err=Q.map(()=>'');
+const say=()=>{const c=err.find(Boolean);if(c){$('state').textContent=/needs_reauth|not_connected/.test(c)?'Gmail is not connected. Reconnect it in your Claude settings, then press Refresh.':/approval|not_granted|consent/.test(c)?'Press Refresh and allow this page to read Gmail to see new mail.':'Gmail could not be checked just now. Press Refresh to try again.';return}
+if(!checked.every(Boolean))return;const k=lists().open.filter(x=>x.live).length;
+$('state').textContent=(k?'New mail is at the top of its group.':'No other new mail that is very important.')+' Gmail checked at '+new Date(Math.min(...checked)).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.'};
+const got=(i,r)=>{const p=parse(r);if(!p)err[i]='unreadable';else{live[i]=p;err[i]='';checked[i]=r.cache?.storedAt||Date.now()}draw();say()};
+const bad=(i,e)=>{err[i]=e?.code||'error';if(/needs_reauth|not_connected|blocked|approval|not_granted|consent|user_changed/.test(err[i]))live[i]=[];draw();say()};
+$('refresh').addEventListener('click',async()=>{const b=$('refresh');if(b.getAttribute('aria-disabled')==='true')return;
+if(!mcp){$('state').textContent='Gmail cannot be reached from this view. Open the page in Claude and try again.';return}
+b.setAttribute('aria-disabled','true');b.setAttribute('aria-busy','true');$('rl').textContent='Checking…';$('state').textContent='Checking Gmail…';
+for(const i of Q.keys())try{got(i,await mcp.callTool('Gmail','search_threads',Q[i],{cache:{refresh:true,staleTime:3e5}}))}catch(e){bad(i,e)}
+say();b.removeAttribute('aria-disabled');b.removeAttribute('aria-busy');$('rl').textContent='Refresh'});
+
+(async()=>{const slow=setTimeout(()=>{seen=1;draw()},1e4);
+try{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]),id=await user?.id();
+if(!db||!id)throw 0;
+col=db.collection('data/users/'+id);
+col.onSnapshot(q=>{clearTimeout(slow);done=new Map(q.docs.map(d=>[d.id,{...d.data(),id:d.id}]));seen=1;draw();say()},()=>{clearTimeout(slow);col=null;seen=1;draw()});
+}catch{clearTimeout(slow);col=null;seen=1;draw()}})();
+(async()=>{try{mcp=await window.claude?.use('mcp')}catch{}
+if(!mcp){$('state').textContent='New mail cannot be checked in this view.';return}
+Q.forEach((q,i)=>mcp.watchTool('Gmail','search_threads',q,ev=>ev.type==='data'?got(i,ev.result):bad(i,ev.error),{cache:{staleTime:3e5}}))})();
+}</script></body></html>
