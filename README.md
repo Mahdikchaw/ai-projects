@@ -1,8 +1,8 @@
 # AI projects
 
-Five small web apps and one scheduled automation that I use myself. They run as artifacts on claude.ai, where the page can call a language model, a small database and Gmail.
+Five small web apps and one scheduled automation that I had built for my own use. They run as artifacts on claude.ai, where the page can call a language model, a small database and Gmail.
 
-I decided what each app should do, tested it in daily use and asked for changes. Claude wrote most of the code.
+I decide what each app should do, try it out and ask for changes. Claude writes most of the code.
 
 | App | What it does | What the language model does | What limits it |
 |---|---|---|---|
